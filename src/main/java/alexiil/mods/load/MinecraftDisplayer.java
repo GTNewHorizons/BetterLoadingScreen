@@ -1,5 +1,6 @@
 package alexiil.mods.load;
 
+import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static org.lwjgl.opengl.GL11.*;
 
 import java.awt.Color;
@@ -12,6 +13,7 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
+import java.math.RoundingMode;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.ArrayList;
@@ -45,6 +47,8 @@ import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL30;
 import org.lwjgl.opengl.SharedDrawable;
 
+import com.gtnewhorizon.gtnhlib.util.numberformatting.options.FormatOptions;
+
 import alexiil.mods.load.ProgressDisplayer.IDisplayer;
 import alexiil.mods.load.imgur.ImgurCacheManager;
 import alexiil.mods.load.json.Area;
@@ -61,6 +65,9 @@ public class MinecraftDisplayer implements IDisplayer {
     private static String defaultSound = "betterloadingscreen:rhapsodia_orb";
     private static String fontTexture;
     private static String defaultFontTexture = "textures/font/ascii.png";
+    // Whole percentages, rounded down so it never says 100% before loading is done
+    private static final FormatOptions PERCENT_FORMAT = new FormatOptions().setDecimalPlaces(0)
+            .setRoundingMode(RoundingMode.DOWN);
 
     private final boolean preview;
     private boolean threadedRendering = true;
@@ -1113,8 +1120,10 @@ public class MinecraftDisplayer implements IDisplayer {
         final Runtime rt = Runtime.getRuntime();
         final long maxMem = Long.max(1, rt.maxMemory() / (1024 * 1024));
         final long usedMem = Long.max(1, (rt.totalMemory() - rt.freeMemory()) / (1024 * 1024));
-        final String memText = String
-                .format(Translation.translate("betterloadingscreen.memory_usage"), usedMem, maxMem);
+        final String memText = String.format(
+                Translation.translate("betterloadingscreen.memory_usage.formatted"),
+                formatNumber(usedMem),
+                formatNumber(maxMem));
 
         if (memoryFillRender == null) {
             memoryBarRender = new ImageRender(
@@ -1201,7 +1210,7 @@ public class MinecraftDisplayer implements IDisplayer {
             }
             case DYNAMIC_TEXT_PERCENTAGE: {
                 FontRenderer font = fontRenderer(render.resourceLocation);
-                String percentage = (int) (percent * 100) + "%";
+                String percentage = formatNumber(percent * 100, PERCENT_FORMAT) + "%";
                 int width = font.getStringWidth(percentage);
                 startX = render.positionType.transformX(render.position.x, resolution.getScaledWidth() - width);
                 startY = render.positionType
