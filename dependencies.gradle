@@ -1,4 +1,5 @@
 // Add your dependencies here
 
 dependencies {
+    api("com.github.GTNewHorizons:GTNHLib:0.12.18:dev")
 }
