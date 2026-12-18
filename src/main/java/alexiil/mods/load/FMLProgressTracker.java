@@ -16,7 +16,6 @@ public final class FMLProgressTracker {
 
         CONSTRUCT("construction", "Construction", "Construction"),
         PRE_INIT("pre_initialization", "Pre Initialization", "PreInitialization"),
-        LITE_LOADER_INIT("lite", "LiteLoader", null),
         INIT("initialization", "Initialization", "Initialization"),
         POST_INIT("post_initialization", "Post Initialization", "PostInitialization"),
         LOAD_COMPLETE("completed", "Completed", "LoadComplete"),
