@@ -11,7 +11,6 @@ import org.objectweb.asm.tree.InsnList;
 import org.objectweb.asm.tree.InsnNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
-import org.objectweb.asm.tree.TypeInsnNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
 import alexiil.mods.load.BetterLoadingScreen;
@@ -25,32 +24,8 @@ public class BetterLoadingScreenTransformer implements IClassTransformer, Opcode
             case "cpw.mods.fml.client.SplashProgress" -> transformSplashProgress(basicClass);
             case "cpw.mods.fml.common.ProgressManager" -> transformProgressManager(basicClass);
             case "cpw.mods.fml.common.ProgressManager$ProgressBar" -> transformProgressBar(basicClass);
-            case "com.mumfrey.liteloader.client.api.ObjectFactoryClient" -> transformObjectFactoryClient(basicClass);
             default -> basicClass;
         };
-    }
-
-    private byte[] transformObjectFactoryClient(byte[] before) {
-        ClassNode classNode = new ClassNode();
-        ClassReader reader = new ClassReader(before);
-        reader.accept(classNode, 0);
-        for (MethodNode m : classNode.methods) {
-            if (m.name.equals("preBeginGame")) {
-                m.instructions.clear();
-                m.instructions.add(new TypeInsnNode(NEW, "alexiil/mods/load/LiteLoaderProgress"));
-                m.instructions.add(
-                        new MethodInsnNode(
-                                INVOKESPECIAL,
-                                "alexiil/mods/load/LiteLoaderProgress",
-                                "<init>",
-                                "()V",
-                                false));
-                m.instructions.add(new InsnNode(RETURN));
-            }
-        }
-        ClassWriter cw = new ClassWriter(ClassWriter.COMPUTE_MAXS);
-        classNode.accept(cw);
-        return cw.toByteArray();
     }
 
     private byte[] transformSplashProgress(byte[] before) {
@@ -191,19 +166,6 @@ public class BetterLoadingScreenTransformer implements IClassTransformer, Opcode
                                         false));
                         transformations++;
                         break;
-                    }
-                }
-            }
-            for (AbstractInsnNode node : m.instructions.toArray()) {
-                /*
-                 * LiteLoader disabling -NOTE TO ANYONE FROM LITELOADER OR ANYONE ELSE: I am disabling liteloader's
-                 * overlay simply because otherwise it switches between liteloader's bar and mine. I can safely assume
-                 * that people won't want this, and as my progress bar is the entire mod, they can disable this
-                 * behaviour by removing my mod (as all my mod does is just add a loading bar)
-                 */
-                if (node instanceof MethodInsnNode) {
-                    if (((MethodInsnNode) node).owner.equals("com/mumfrey/liteloader/client/gui/startup/LoadingBar")) {
-                        m.instructions.remove(node);
                     }
                 }
             }
