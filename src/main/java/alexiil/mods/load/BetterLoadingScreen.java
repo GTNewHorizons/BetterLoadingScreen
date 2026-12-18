@@ -30,6 +30,7 @@ import cpw.mods.fml.relauncher.SideOnly;
         version = Tags.VERSION,
         name = Lib.Mod.NAME,
         acceptedMinecraftVersions = "[1.7.10]",
+        dependencies = "required-after:gtnhlib",
         guiFactory = "alexiil.mods.load.gui.ConfigGuiFactory",
         acceptableRemoteVersions = "*")
 public class BetterLoadingScreen {
