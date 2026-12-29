@@ -569,7 +569,7 @@ public class MinecraftDisplayer implements IDisplayer {
                     .set(parseBackgroundCFGListToArray(oldBackgrounds));
         }
         randomBackgroundArray =
-                cfg.getStringList("layout", "newBackgroundsList", DEFAULT_BACKGROUNDS, comment23);
+                cfg.getStringList("newBackgroundsList", "layout", DEFAULT_BACKGROUNDS, comment23);
 
         String comment24 = "Whether backgrounds should change randomly during loading. They are taken from the random background list";
         backgroundChanging = cfg.getBoolean("backgroundChanging", "changing background", backgroundChanging, comment24);
