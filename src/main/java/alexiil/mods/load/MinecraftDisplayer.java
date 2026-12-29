@@ -128,9 +128,11 @@ public class MinecraftDisplayer implements IDisplayer {
     private String textColor = "ffffff";
 
     private boolean randomBackgrounds = true;
-    // Imgur callbacks publish complete arrays; published elements must not be modified.
-    public static volatile String[] randomBackgroundArray = new String[] {
+
+    private static final String[] DEFAULT_BACKGROUNDS = new String[] {
             "betterloadingscreen:textures/backgrounds/01.png", "betterloadingscreen:textures/backgrounds/02.png" };
+    // Imgur callbacks publish complete arrays; published elements must not be modified.
+    public static volatile String[] randomBackgroundArray = DEFAULT_BACKGROUNDS.clone();
 
     private boolean backgroundChanging = true;
     private int changeFrequency = 40;
@@ -555,14 +557,14 @@ public class MinecraftDisplayer implements IDisplayer {
         String comment22 = "Whether display a random background from the random backgrounds list";
         randomBackgrounds = cfg.getBoolean("randomBackgrounds", "layout", randomBackgrounds, comment22);
 
-        String comment23 = "List of paths to backgrounds that will be used if randomBackgrounds is true." + n
-                + "The paths must be separated by commas.";
-        randomBackgroundArray = parseBackgroundCFGListToArray(
-                cfg.getString(
-                        "backgroundList",
-                        "layout",
-                        parseBackgroundArraytoCFGList(randomBackgroundArray),
-                        comment23));
+        final var comment23 = "List of paths to backgrounds that will be used if randomBackgrounds is true.";
+        if (cfg.hasKey("layout", "backgroundList")) {
+            var oldBackgrounds = cfg.getString("backgroundList", "layout", "", "");
+            cfg.getCategory("layout").remove("backgroundList");
+            cfg.get("layout", "newBackgroundsList", DEFAULT_BACKGROUNDS, comment23)
+                    .set(parseBackgroundCFGListToArray(oldBackgrounds));
+        }
+        randomBackgroundArray = cfg.getStringList("newBackgroundsList", "layout", DEFAULT_BACKGROUNDS, comment23);
 
         String comment24 = "Whether backgrounds should change randomly during loading. They are taken from the random background list";
         backgroundChanging = cfg.getBoolean("backgroundChanging", "changing background", backgroundChanging, comment24);
